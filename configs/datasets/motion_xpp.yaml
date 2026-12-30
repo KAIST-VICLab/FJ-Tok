@@ -1,0 +1,75 @@
+# Motion-X++, 30 fps. The clips with a caption and at least 40 frames, with the fixed split of data/splits/:
+# 18,525 / 1,158 / 3,472 (train / val / test).
+#
+# The top level is the 52-joint whole-body version. `--dataset-variant body22` selects the 22-joint
+# body-only version of the same clips.
+
+name: motion_xpp
+dataset_name: motionx        # selects the evaluator of OpenTMA
+joints_num: 52               # 22 body and 30 hand joints
+pose_dim: 623
+fps: 30
+max_motion_length: 196
+min_motion_len: 40
+window_size: 64              # tokenizer training
+unit_length: 4               # temporal downsampling of the tokenizers
+max_text_len: 20             # words per caption for the evaluator
+mpjpe_to_mm: 1000.0          # joint positions are in meters
+
+# joint of each foot-contact channel: L-ankle, L-foot, R-ankle, R-foot
+contact_joints: [7, 10, 8, 11]
+
+motion_dir: ${data_root}/motion-xpp/new_joint_vecs
+text_dir: ${data_root}/motion-xpp/texts
+dataset_stats_dir: ${data_root}/motion-xpp             # Mean.npy, Std.npy
+train_split: ${data_root}/motion-xpp/split/train.txt
+val_split: ${data_root}/motion-xpp/split/val.txt
+test_split: ${data_root}/motion-xpp/split/test.txt
+
+# The evaluator of OpenTMA takes 313 of the 623 features and has 313-d statistics.
+glove_dir: ${data_root}/glove
+glove_vocab: our_vab
+evaluator_ckpt: ${data_root}/evaluators/motionx/vector_623/text_mot_match/model/finest.tar
+evaluator_stats_dir: ${data_root}/evaluators/motionx/vector_623/Decomp_SP001_SM001_H512/meta
+
+eval:
+  batch_size: 32             # also the number of candidates of R-Precision
+  diversity_times: 300
+  seeds: [1, 2, 3]
+  mm_num_samples: 100        # MModality: captions
+  mm_num_repeats: 30         #            motions per caption
+  mm_num_times: 10           #            random pairs per caption
+  mm_seed: 0
+
+# Joints 0-21 are the HumanML3D body, 22-36 the left hand (from L-wrist 20) and 37-51 the right hand
+# (from R-wrist 21). Pooling: 52 -> 22 groups (12 body groups, 5 fingers per hand) -> 9 groups (7 body
+# groups, 1 per hand), so that the latents of SALAD and FJ-Tok are T/4 x 9 x 32. Only the hands are given
+# here, as edges between joints or groups and as groups of joints. The body is taken from SALAD.
+skeleton:
+  edges: [[20, 22], [22, 23], [23, 24], [20, 25], [25, 26], [26, 27], [20, 28], [28, 29], [29, 30],
+          [20, 31], [31, 32], [32, 33], [20, 34], [34, 35], [35, 36], [21, 37], [37, 38], [38, 39],
+          [21, 40], [40, 41], [41, 42], [21, 43], [43, 44], [44, 45], [21, 46], [46, 47], [47, 48],
+          [21, 49], [49, 50], [50, 51]]
+  pool_levels:
+    - groups: [[22, 23, 24], [34, 35, 36], [25, 26, 27], [31, 32, 33], [28, 29, 30],       # 12 to 16
+               [43, 44, 45], [46, 47, 48], [40, 41, 42], [37, 38, 39], [49, 50, 51]]       # 17 to 21
+      edges: [[8, 12], [8, 13], [8, 14], [8, 15], [8, 16],
+              [10, 17], [10, 18], [10, 19], [10, 20], [10, 21]]
+    - groups: [[12, 13, 14, 15, 16], [17, 18, 19, 20, 21]]                                 # 7 and 8
+      edges: [[4, 7], [5, 8]]
+
+variants:
+  body22:
+    name: motion_xpp_body22
+    dataset_name: t2m        # skeleton, pose vector and evaluator of HumanML3D
+    skeleton: null           # taken from SALAD
+    joints_num: 22
+    pose_dim: 263
+    motion_dir: ${data_root}/motion-xpp-body22/new_joint_vecs
+    text_dir: ${data_root}/motion-xpp-body22/texts
+    dataset_stats_dir: ${data_root}/motion-xpp-body22
+    train_split: ${data_root}/motion-xpp-body22/split/train.txt
+    val_split: ${data_root}/motion-xpp-body22/split/val.txt
+    test_split: ${data_root}/motion-xpp-body22/split/test.txt
+    evaluator_ckpt: ${data_root}/evaluators/t2m/text_mot_match/model/finest.tar
+    evaluator_stats_dir: ${data_root}/evaluators/t2m/Comp_v6_KLD005/meta

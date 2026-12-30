@@ -1,0 +1,44 @@
+# T2M-GPT (CVPR'23)
+source_url: https://github.com/Mael-zys/T2M-GPT
+source_commit: b1446f1239f0fce579f922b5b10dd1b1103669cc
+latent_type: discrete
+latent_shape: T/4 x 1 x 512
+
+dataset_config: configs/datasets/humanml3d.yaml
+
+tokenizer:                    # defaults of options/option_vq.py
+  arch: t2m_gpt
+  latent_dim: 512
+  codebook_size: 512
+  width: 512
+  depth: 3
+  dilation_growth_rate: 3
+  activation: relu
+
+# Released checkpoint and training normalization on each dataset: the statistics of the text-motion
+# evaluator, or those of the dataset itself where normalization_bridge is null.
+# latent_scale is the inverse standard deviation of the training latents. For your own checkpoint, run
+# tools/cache_latents.py, multiply it by the factor that is printed, and run it again.
+per_dataset:
+  humanml3d:
+    checkpoint: ${reference_root}/T2M-GPT/pretrained/VQVAE/net_best_fid.pth
+    latent_scale: 0.26717
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/humanml3d
+      evaluator_stats_dir: ${data_root}/evaluators/t2m/Comp_v6_KLD005/meta
+  kit_ml:
+    checkpoint: ${reference_root}/T2M-GPT/pretrained/VQVAE_KIT/net_best_fid.pth
+    latent_scale: 0.32706
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/kit-ml
+      evaluator_stats_dir: ${data_root}/evaluators/kit/Comp_v6_KLD005/meta
+  motion_xpp_body22:
+    checkpoint: null          # not released, pass --tokenizer-ckpt
+    latent_scale: 1.0
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/motion-xpp-body22
+      evaluator_stats_dir: ${data_root}/evaluators/t2m/Comp_v6_KLD005/meta
+  motion_xpp:
+    checkpoint: null          # not released, pass --tokenizer-ckpt
+    latent_scale: 1.0
+    normalization_bridge: null

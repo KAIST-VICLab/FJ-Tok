@@ -1,0 +1,37 @@
+# KIT-ML, 12.5 fps, 4,888 / 300 / 830 samples (train / val / test).
+
+name: kit_ml
+dataset_name: kit            # its name in the official repositories
+joints_num: 21
+pose_dim: 251
+fps: 12.5
+max_motion_length: 196
+min_motion_len: 24           # as in the evaluation code of Guo et al., KIT-ML clips are short
+window_size: 64              # tokenizer training
+unit_length: 4               # temporal downsampling of the tokenizers
+max_text_len: 20             # words per caption for the evaluator
+mpjpe_to_mm: 1.0             # joint positions are in millimeters
+
+# joint of each foot-contact channel
+contact_joints: [19, 20, 14, 15]
+
+motion_dir: ${data_root}/kit-ml/new_joint_vecs
+text_dir: ${data_root}/kit-ml/texts
+dataset_stats_dir: ${data_root}/kit-ml                 # Mean.npy, Std.npy
+train_split: ${data_root}/kit-ml/train.txt
+val_split: ${data_root}/kit-ml/val.txt
+test_split: ${data_root}/kit-ml/test.txt
+
+glove_dir: ${data_root}/glove
+glove_vocab: our_vab
+evaluator_ckpt: ${data_root}/evaluators/kit/text_mot_match/model/finest.tar
+evaluator_stats_dir: ${data_root}/evaluators/kit/Comp_v6_KLD005/meta        # mean.npy, std.npy
+
+eval:
+  batch_size: 32             # also the number of candidates of R-Precision
+  diversity_times: 300
+  seeds: [1, 2, 3]
+  mm_num_samples: 100        # MModality: captions
+  mm_num_repeats: 30         #            motions per caption
+  mm_num_times: 10           #            random pairs per caption
+  mm_seed: 0

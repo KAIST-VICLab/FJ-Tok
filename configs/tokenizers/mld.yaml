@@ -1,0 +1,21 @@
+# MLD (CVPR'23)
+source_url: https://github.com/ChenFengYe/motion-latent-diffusion
+source_commit: 081ce3152e5a95b14a4495fb2d32939c257c6216
+latent_type: continuous
+latent_shape: 1 x 1 x 256
+
+dataset_config: configs/datasets/humanml3d.yaml
+
+tokenizer:                    # from configs/config_mld_humanml3d.yaml
+  arch: mld
+  latent_tokens: 1
+  latent_dim: 256
+  ff_size: 1024
+  num_layers: 9
+  num_heads: 4
+  dropout: 0.1
+  activation: gelu
+
+per_dataset:
+  humanml3d:
+    checkpoint: ${reference_root}/motion-latent-diffusion/checkpoints/mld_humanml3d_checkpoint/1222_mld_humanml3d_FID041.ckpt

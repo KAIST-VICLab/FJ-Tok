@@ -1,0 +1,59 @@
+# FJ-Tok: the SALAD tokenizer with FGE and CJTConv.
+source_url: https://github.com/seokhyeonhong/salad     # encoder-decoder layout and training recipe
+latent_type: continuous
+latent_shape: T/4 x 7 x 32
+
+dataset_config: configs/datasets/humanml3d.yaml
+
+tokenizer:
+  arch: fj_tok
+  fge: true                   # `--ablation` changes these two
+  cjtconv: true
+  refine_layers: 1            # joint-wise refinement layers of FGE
+
+  # --- architecture of SALAD ---
+  latent_dim: 32
+  kernel_size: 3
+  n_layers: 2                 # 2 pooling levels -> temporal /4, joints 22 -> 12 -> 7
+  n_extra_layers: 1
+  norm: none                  # norm, activation and dropout only apply to SALAD's own blocks
+  activation: gelu
+  dropout: 0.1
+
+  # --- training recipe of SALAD ---
+  # weights of the loss terms added to the smooth-L1 reconstruction loss
+  lambda_pos: 0.5
+  lambda_vel: 0.5
+  lambda_kl: 0.02
+  train:
+    lr: 2.0e-4                # AdamW
+    weight_decay: 0.0
+    batch_size: 256           # random 64-frame windows
+    max_epoch: 50
+    warm_up_iter: 2000
+    milestones: [150000, 250000]
+    gamma: 0.05
+    seed: 1234
+    log_every: 100
+
+# Released checkpoint and training normalization on each dataset: the statistics of the text-motion
+# evaluator, or those of the dataset itself where normalization_bridge is null.
+per_dataset:
+  humanml3d:
+    checkpoint: null          # not released, pass --tokenizer-ckpt
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/humanml3d
+      evaluator_stats_dir: ${data_root}/evaluators/t2m/Comp_v6_KLD005/meta
+  kit_ml:
+    checkpoint: null          # not released, pass --tokenizer-ckpt
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/kit-ml
+      evaluator_stats_dir: ${data_root}/evaluators/kit/Comp_v6_KLD005/meta
+  motion_xpp_body22:
+    checkpoint: null          # not released, pass --tokenizer-ckpt
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/motion-xpp-body22
+      evaluator_stats_dir: ${data_root}/evaluators/t2m/Comp_v6_KLD005/meta
+  motion_xpp:
+    checkpoint: null          # not released, pass --tokenizer-ckpt
+    normalization_bridge: null

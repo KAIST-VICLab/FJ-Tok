@@ -1,0 +1,5 @@
+# FJ-Tok with two joint-wise refinement layers instead of one.
+_base_: fj_tok.yaml
+
+tokenizer:
+  refine_layers: 2

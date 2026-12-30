@@ -1,0 +1,37 @@
+# HumanML3D, 20 fps, 23,384 / 1,460 / 4,384 samples (train / val / test, with mirrored motions).
+
+name: humanml3d
+dataset_name: t2m            # its name in the official repositories
+joints_num: 22
+pose_dim: 263
+fps: 20
+max_motion_length: 196
+min_motion_len: 40
+window_size: 64              # tokenizer training
+unit_length: 4               # temporal downsampling of the tokenizers
+max_text_len: 20             # words per caption for the evaluator
+mpjpe_to_mm: 1000.0          # joint positions are in meters
+
+# joint of each foot-contact channel: L-ankle, L-foot, R-ankle, R-foot
+contact_joints: [7, 10, 8, 11]
+
+motion_dir: ${data_root}/humanml3d/new_joint_vecs
+text_dir: ${data_root}/humanml3d/texts
+dataset_stats_dir: ${data_root}/humanml3d              # Mean.npy, Std.npy
+train_split: ${data_root}/humanml3d/train.txt
+val_split: ${data_root}/humanml3d/val.txt
+test_split: ${data_root}/humanml3d/test.txt
+
+glove_dir: ${data_root}/glove
+glove_vocab: our_vab
+evaluator_ckpt: ${data_root}/evaluators/t2m/text_mot_match/model/finest.tar
+evaluator_stats_dir: ${data_root}/evaluators/t2m/Comp_v6_KLD005/meta        # mean.npy, std.npy
+
+eval:
+  batch_size: 32             # also the number of candidates of R-Precision
+  diversity_times: 300
+  seeds: [1, 2, 3]
+  mm_num_samples: 100        # MModality: captions
+  mm_num_repeats: 30         #            motions per caption
+  mm_num_times: 10           #            random pairs per caption
+  mm_seed: 0

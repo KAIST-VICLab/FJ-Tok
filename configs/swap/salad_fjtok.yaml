@@ -1,0 +1,9 @@
+# Tokenizer swap on SALAD (Table 4), used by studies/swap_salad.py.
+swap:
+  repo: ${reference_root}/SALAD
+  entry:
+    train: train_denoiser.py
+    test: test_denoiser.py
+  vae_name:                   # folder in checkpoints/t2m/ of the SALAD repository
+    native: t2m_vae_gelu      # released by SALAD
+    fj_tok: fj_tok            # written by studies/swap_salad.py

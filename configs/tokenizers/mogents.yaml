@@ -1,0 +1,49 @@
+# MoGenTS (NeurIPS'24)
+source_url: https://github.com/weihaosky/mogents
+source_commit: 412880401a5d1b181e07e34e459c4a4d46e8fa6f
+latent_type: discrete
+latent_shape: T/4 x 7 x 1024
+
+dataset_config: configs/datasets/humanml3d.yaml
+
+tokenizer:                    # from the released logs/humanml3d/pretrain_vq/opt.txt
+  arch: mogents
+  latent_dim_1d: 512
+  codebook_size_1d: 512
+  latent_dim_2d: 1024
+  codebook_size_2d: 256
+  num_quantizers: 6
+  shared_codebook: false
+  quantize_dropout_prob: 0.2
+  width: 512
+  depth: 3
+  dilation_growth_rate: 3
+  activation: relu
+
+# Released checkpoint and training normalization on each dataset, the statistics of the text-motion
+# evaluator.
+# latent_scale is the inverse standard deviation of the training latents. For your own checkpoint, run
+# tools/cache_latents.py, multiply it by the factor that is printed, and run it again.
+# MoGenTS has one value for the 1D stream (group 0) and one for the 2D stream (groups 1 to 6).
+per_dataset:
+  humanml3d:
+    checkpoint: ${reference_root}/mogents/logs/humanml3d/pretrain_vq/model/net_best_fid.tar
+    latent_scale_1d: 0.18334
+    latent_scale_2d: 0.37141
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/humanml3d
+      evaluator_stats_dir: ${data_root}/evaluators/t2m/Comp_v6_KLD005/meta
+  kit_ml:
+    checkpoint: ${reference_root}/mogents/logs/kit/pretrain_vq_kit/model/net_best_fid.tar
+    latent_scale_1d: 0.17631
+    latent_scale_2d: 0.37979
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/kit-ml
+      evaluator_stats_dir: ${data_root}/evaluators/kit/Comp_v6_KLD005/meta
+  motion_xpp_body22:
+    checkpoint: null          # not released, pass --tokenizer-ckpt
+    latent_scale_1d: 1.0
+    latent_scale_2d: 1.0
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/motion-xpp-body22
+      evaluator_stats_dir: ${data_root}/evaluators/t2m/Comp_v6_KLD005/meta

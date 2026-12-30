@@ -1,0 +1,11 @@
+# Tokenizer swap on MotionHiFlow (Table 4), used by studies/swap_motionhiflow.py.
+swap:
+  repo: ${reference_root}/MotionHiFlow
+  entry:
+    train: train.py
+    test: eval.py
+  vae_run:                    # folder in logs/ of the MotionHiFlow repository
+    native: t2m_vae_agcn_16d  # released by MotionHiFlow
+    fj_tok: fj_tok            # written by studies/swap_motionhiflow.py
+  preset: [model=tmdit, cond_scale=4.5, time_steps=12]        # its HumanML3D preset in run.sh
+  fj_tok_overrides: [model.joints_num=7, model.vae_dim=32]    # latent T/4 x 7 x 32 instead of T/4 x 6 x 16

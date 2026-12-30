@@ -1,0 +1,9 @@
+# Python 3.10 or later
+torch>=2.1
+numpy>=1.24
+scipy>=1.10,<1.18     # Frechet distance
+PyYAML>=6.0
+transformers>=4.30    # CLIP text encoder
+einops>=0.6           # MoMask, MoGenTS and MotionHiFlow
+tqdm>=4.65
+spacy>=3.5            # data/prepare_motion_xpp.py

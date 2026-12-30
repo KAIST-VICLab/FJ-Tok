@@ -1,0 +1,11 @@
+# Latent-width sweep (Figure 5): SALAD with C = 32, trained with the dataset statistics.
+_base_: fj_tok.yaml
+
+tokenizer:
+  fge: false
+  cjtconv: false
+  latent_dim: 32
+
+per_dataset:
+  humanml3d:
+    normalization_bridge: null

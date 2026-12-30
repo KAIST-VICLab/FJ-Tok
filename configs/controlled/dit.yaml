@@ -1,0 +1,26 @@
+# Naive DiT of the controlled study, the same for every tokenizer.
+
+generator:
+  arch: dit
+  width: 384
+  num_blocks: 8
+  num_heads: 6
+  mlp_ratio: 4.0
+
+text:
+  encoder: openai/clip-vit-base-patch32      # frozen
+  max_len: 77
+
+train:
+  learning_rate: 1.0e-4       # AdamW
+  weight_decay: 0.01
+  batch_size: 64
+  max_steps: 100000
+  text_dropout: 0.10          # classifier-free guidance
+  ckpt_every: 2500            # 40 checkpoints
+  log_every: 200
+  seed: 3407
+
+sampling:
+  steps: 12                   # Euler
+  cfg_scale: 4.5

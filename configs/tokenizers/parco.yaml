@@ -1,0 +1,37 @@
+# ParCo (ECCV'24)
+source_url: https://github.com/qrzou/ParCo
+latent_type: discrete
+latent_shape: T/4 x 6 x 128
+
+dataset_config: configs/datasets/humanml3d.yaml
+
+tokenizer:                    # the architecture is read from source_train_config
+  arch: parco
+
+# Released checkpoint and training normalization on each dataset, the statistics of the text-motion
+# evaluator.
+# latent_scale is the inverse standard deviation of the training latents. For your own checkpoint, run
+# tools/cache_latents.py, multiply it by the factor that is printed, and run it again.
+# ParCo has one value per part: Root, R_Leg, L_Leg, Backbone, R_Arm, L_Arm.
+per_dataset:
+  humanml3d:
+    checkpoint: ${reference_root}/ParCo/output/ParCo_official_HumanML3D/VQVAE-ParCo-t2m-default/net_best_fid.pth
+    source_train_config: ${reference_root}/ParCo/output/ParCo_official_HumanML3D/VQVAE-ParCo-t2m-default/train_config.json
+    latent_scale: [0.04176, 0.18882, 0.19894, 0.36153, 0.24499, 0.25909]
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/humanml3d
+      evaluator_stats_dir: ${data_root}/evaluators/t2m/Comp_v6_KLD005/meta
+  kit_ml:
+    checkpoint: ${reference_root}/ParCo/output/ParCo_official_KIT-ML/VQVAE-ParCo-kit-default/net_best_fid.pth
+    source_train_config: ${reference_root}/ParCo/output/ParCo_official_KIT-ML/VQVAE-ParCo-kit-default/train_config.json
+    latent_scale: [0.04339, 0.25467, 0.25683, 0.42373, 0.29948, 0.30073]
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/kit-ml
+      evaluator_stats_dir: ${data_root}/evaluators/kit/Comp_v6_KLD005/meta
+  motion_xpp_body22:
+    checkpoint: null          # not released, pass --tokenizer-ckpt
+    source_train_config: ${reference_root}/ParCo/output/ParCo_official_HumanML3D/VQVAE-ParCo-t2m-default/train_config.json
+    latent_scale: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/motion-xpp-body22
+      evaluator_stats_dir: ${data_root}/evaluators/t2m/Comp_v6_KLD005/meta

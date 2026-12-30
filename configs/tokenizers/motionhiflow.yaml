@@ -1,0 +1,36 @@
+# MotionHiFlow (CVPR'26)
+source_url: https://github.com/ai-lh/MotionHiFlow
+latent_type: continuous
+latent_shape: T/4 x 6 x 16
+
+dataset_config: configs/datasets/humanml3d.yaml
+
+tokenizer:                    # the architecture is read from source_config
+  arch: motionhiflow
+  latent_dim: 16
+
+# Released checkpoint and training normalization on each dataset: the statistics of the text-motion
+# evaluator, or those of the dataset itself where normalization_bridge is null.
+per_dataset:
+  humanml3d:
+    source_config: ${reference_root}/MotionHiFlow/logs/t2m_vae_agcn_16d/config.yaml
+    checkpoint: ${reference_root}/MotionHiFlow/logs/t2m_vae_agcn_16d/checkpoints/net_best_fid.tar
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/humanml3d
+      evaluator_stats_dir: ${data_root}/evaluators/t2m/Comp_v6_KLD005/meta
+  kit_ml:
+    source_config: ${reference_root}/MotionHiFlow/logs/kit_vae_agcn_16d/config.yaml
+    checkpoint: ${reference_root}/MotionHiFlow/logs/kit_vae_agcn_16d/checkpoints/net_best_fid.tar
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/kit-ml
+      evaluator_stats_dir: ${data_root}/evaluators/kit/Comp_v6_KLD005/meta
+  motion_xpp_body22:
+    checkpoint: null          # not released, pass --tokenizer-ckpt
+    source_config: null       # the config.yaml of your run
+    normalization_bridge:
+      dataset_stats_dir: ${data_root}/motion-xpp-body22
+      evaluator_stats_dir: ${data_root}/evaluators/t2m/Comp_v6_KLD005/meta
+  motion_xpp:
+    checkpoint: null          # not released, pass --tokenizer-ckpt
+    source_config: null       # the config.yaml of your run
+    normalization_bridge: null

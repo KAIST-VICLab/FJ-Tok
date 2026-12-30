@@ -1,0 +1,11 @@
+# MMDiT of the controlled study, the same for every tokenizer. Only the architecture differs from dit.yaml.
+
+_base_: dit.yaml
+
+generator:
+  arch: mmdit
+  width: 384
+  num_heads: 6
+  double_stream_blocks: 4
+  single_stream_blocks: 4
+  mlp_ratio: 3.0
